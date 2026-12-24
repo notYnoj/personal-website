@@ -1,0 +1,121 @@
+---
+import type { ArtKind } from '../site.config';
+const { kind } = Astro.props as { kind: ArtKind };
+
+// 4×4 Word Hunt board with C-L-I-M-B traced through it.
+const board = ['C', 'L', 'E', 'T', 'O', 'S', 'I', 'A', 'R', 'M', 'N', 'D', 'B', 'U', 'P', 'H'];
+const traced = [0, 1, 6, 9, 12];
+const cell = (i: number) => ({ x: 82 + (i % 4) * 52, y: 42 + Math.floor(i / 4) * 52 });
+
+// 57 of 200 weights removed: 28.5%, matching the project's result.
+const dots = Array.from({ length: 200 }, (_, i) => ({
+  x: 34 + (i % 20) * 13.3,
+  y: 58 + Math.floor(i / 20) * 13.3,
+  gone: (i * 57) % 200 < 57,
+}));
+
+const nodes = [
+  [70, 76, 'pink'], [70, 176, 'butter'], [196, 126, 'mint'], [196, 220, 'lilac'],
+  [326, 160, 'peach'], [452, 126, 'pink'],
+] as const;
+const edges = [[0, 2], [1, 2], [2, 4], [3, 4], [4, 5]] as const;
+const labels = ['x', 'w', '×', 'b', '+', 'loss'];
+---
+
+{
+  kind === 'graph' && (
+    <svg viewBox="0 0 520 290" aria-hidden="true">
+      {edges.map(([a, b]) => {
+        const [x1, y1] = nodes[a];
+        const [x2, y2] = nodes[b];
+        const m = (x1 + x2) / 2;
+        const d = `M${x1} ${y1}C${m} ${y1 + 34} ${m} ${y2 + 34} ${x2} ${y2}`;
+        return (
+          <>
+            <path d={d} class="rope" />
+            <path d={d} class="braid" />
+          </>
+        );
+      })}
+      {nodes.map(([x, y, c], i) => (
+        <g transform={`translate(${x} ${y})`}>
+          <path d="M-37 6C-41-17-20-31 4-30C29-29 44-14 40 7C36 24 18 29 0 28C-18 27-34 24-37 6Z" fill={`var(--${c})`} />
+          <text y="8" class="label">{labels[i]}</text>
+        </g>
+      ))}
+    </svg>
+  )
+}
+{
+  kind === 'letters' && (
+    <svg viewBox="0 0 320 240" aria-hidden="true">
+      {board.map((letter, i) => {
+        const { x, y } = cell(i);
+        const on = traced.includes(i);
+        return (
+          <g transform={`translate(${x} ${y})`}>
+            <rect x="-22" y="-22" width="44" height="44" rx="11" fill={on ? 'var(--butter)' : '#fff'} />
+            <text y="8" class="label">{letter}</text>
+          </g>
+        );
+      })}
+      <polyline class="trace" points={traced.map((i) => `${cell(i).x},${cell(i).y}`).join(' ')} />
+    </svg>
+  )
+}
+{
+  kind === 'weights' && (
+    <svg viewBox="0 0 320 240" aria-hidden="true">
+      {dots.map((d) => (
+        <circle cx={d.x} cy={d.y} r={d.gone ? 1.8 : 5.2} fill={d.gone ? 'var(--ink)' : 'var(--lilac)'} opacity={d.gone ? 0.35 : 1} />
+      ))}
+    </svg>
+  )
+}
+{
+  kind === 'layers' && (
+    <svg viewBox="0 0 320 240" aria-hidden="true">
+      {([[44, 92, 'pink', 1], [116, 72, 'peach', 3], [184, 48, 'butter', 4], [238, 30, 'mint', 5]] as const).map(([x, s, c, n]) =>
+        Array.from({ length: n }, (_, i) => (
+          <rect x={x - s / 2 + 16 + i * 6} y={120 - s / 2 - i * 6 + n * 3} width={s} height={s} rx="8" fill={`var(--${c})`} stroke="#fff" stroke-width="2.5" />
+        )),
+      )}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <circle cx="298" cy={72 + i * 24} r="8" fill={i === 1 ? 'var(--ink)' : 'var(--lilac)'} />
+      ))}
+    </svg>
+  )
+}
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .rope {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+  .braid {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 3;
+    stroke-dasharray: 5 9;
+  }
+  .label {
+    font: 700 22px var(--body);
+    fill: var(--ink);
+    text-anchor: middle;
+  }
+  .trace {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.28;
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import StatusTag from '../../components/StatusTag.astro';
+import { getPosts, statuses, type Status } from '../../lib/posts';
+const posts = await getPosts();
+const scale = Object.entries(statuses) as [Status, (typeof statuses)[Status]][];
+---
+<Base title="Writing" description="Notes on AI safety, with how sure I am of each one.">
+  <div class="page">
+    <div class="wrap">
+      <h1 class="section-title">Writing</h1>
+      <p class="lede">Mostly AI safety, sometimes whatever I'm building. Every post carries one of these, so you know how hard to pull on it.</p>
+      <dl>
+        {scale.map(([key, s]) => (
+          <div>
+            <dt><StatusTag status={key} /></dt>
+            <dd>{s.meaning}</dd>
+          </div>
+        ))}
+      </dl>
+      <PostList posts={posts} heading="h2" />
+    </div>
+  </div>
+</Base>
+<style>
+  .page {
+    background: linear-gradient(100deg, var(--butter-wall) 62%, var(--butter-wall-deep) 62.05%);
+    padding-block: 9rem calc(var(--seam) + 6rem);
+    min-height: 80svh;
+  }
+  .lede {
+    margin-top: 1rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem 2.5rem;
+    margin-block: 2.5rem 3.5rem;
+  }
+  dd {
+    margin-top: 0.3rem;
+    font-size: 1.02rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  @media (max-width: 44rem) {
+    dl {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

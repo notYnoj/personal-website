@@ -1,0 +1,134 @@
+---
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/shantell-sans/wght.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css';
+import '../styles/global.css';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  home?: boolean;
+}
+const { title, description = site.description, type = 'website', home = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const contact = Object.entries({
+  GitHub: site.links.github,
+  Email: site.links.email && `mailto:${site.links.email}`,
+  LinkedIn: site.links.linkedin,
+  LessWrong: site.links.lesswrong,
+}).filter(([, href]) => href);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href={url('/rss.xml')} />
+    <meta name="theme-color" content="#cbd8fa" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title ?? site.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="generator" content={Astro.generator} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap">
+        {!home && <a class="mark" href={url('/')}>{site.name}</a>}
+        <nav aria-label="Main">
+          <a href={url('/writing/')}>Writing</a>
+          <a href={url('/#projects')}>Projects</a>
+          <a href={url('/#about')}>About</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <p class="big">Find a loose hold?</p>
+        <p class="sub">If something I wrote is wrong, I want to know. Come tell me.</p>
+        <ul>
+          {contact.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
+          <li><a href={url('/rss.xml')}>RSS</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+<style>
+  .top {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 5;
+    padding-block: 1.5rem;
+  }
+  .top .wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 2.5rem;
+  }
+  .mark {
+    font-family: var(--display);
+    font-size: 1.75rem;
+    line-height: 1;
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    gap: clamp(1.1rem, 3vw, 2rem);
+  }
+  nav a {
+    font-weight: 600;
+    padding-block: 0.4rem;
+    text-decoration-color: transparent;
+  }
+  nav a:hover {
+    text-decoration-color: currentColor;
+  }
+  footer {
+    position: relative;
+    margin-top: calc(-1 * var(--seam));
+    padding-block: calc(var(--seam) + 4.5rem) 4rem;
+    background: var(--ink);
+    color: #fff;
+    clip-path: polygon(0 var(--seam), 100% 0, 100% 100%, 0 100%);
+  }
+  .big {
+    font-family: var(--display);
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    line-height: 1.05;
+    color: var(--butter);
+  }
+  .sub {
+    margin-top: 0.75rem;
+    max-width: 30rem;
+  }
+  footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin-top: 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  footer a {
+    display: inline-block;
+    padding-block: 0.4rem;
+    font-weight: 600;
+  }
+  footer :focus-visible {
+    outline-color: var(--butter);
+  }
+</style>

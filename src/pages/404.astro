@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+<Base title="Page not found">
+  <div class="page">
+    <div class="wrap">
+      <h1 class="section-title">You're off route</h1>
+      <p class="lede">There's no page here. <a href={url('/')}>Back to the start</a></p>
+    </div>
+  </div>
+</Base>
+<style>
+  .page {
+    min-height: 75svh;
+    padding-block: 11rem calc(var(--seam) + 5rem);
+    background: linear-gradient(74deg, var(--sky) 64%, var(--sky-deep) 64.05%);
+  }
+  .lede {
+    margin-top: 1rem;
+    color: var(--ink);
+  }
+</style>

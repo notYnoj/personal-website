@@ -1,0 +1,37 @@
+---
+import { statuses, type Status } from '../lib/posts';
+const { status } = Astro.props as { status: Status };
+const { level, label } = statuses[status];
+---
+<span class="status">
+  <svg viewBox="0 0 54 16" aria-hidden="true">
+    {[0, 1, 2].map((i) => (
+      <path
+        transform={`translate(${9 + i * 18} 8)`}
+        class:list={{ on: i < level }}
+        d="M-7 1C-8-4-4-7 1-7C6-7 8-3 7 2C6 6 3 7 0 7C-4 7-7 5-7 1Z"
+      />
+    ))}
+  </svg>
+  {label}
+</span>
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  svg {
+    width: 3rem;
+  }
+  path {
+    fill: transparent;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+  }
+  .on {
+    fill: var(--ink);
+  }
+</style>

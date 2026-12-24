@@ -1,0 +1,167 @@
+:root {
+  color-scheme: light;
+
+  --ink: #2a2352;
+  --ink-soft: #575079;
+
+  /* wall panels, one per section */
+  --sky: #cbd8fa;
+  --sky-deep: #b9c9f6;
+  --sky-pale: #eef2fe;
+  --butter-wall: #ffefbd;
+  --butter-wall-deep: #ffe7a1;
+  --mint-wall: #cdf1df;
+  --mint-wall-deep: #bbe9d2;
+  --pink-wall: #ffd9e1;
+  --pink-wall-deep: #ffcad5;
+
+  /* holds */
+  --pink: #ff9db0;
+  --butter: #ffd36b;
+  --mint: #7fd8b1;
+  --peach: #ffb185;
+  --lilac: #b79ff2;
+
+  --display: 'Bagel Fat One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --body: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+  --marker: 'Shantell Sans Variable', 'Comic Sans MS', cursive;
+
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --page: 76rem;
+  --seam: 5vw;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--sky-pale);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--pink);
+  text-decoration-thickness: 0.16em;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--butter);
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section-title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.02;
+}
+
+.lede {
+  max-width: 34rem;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 8px;
+}
+
+.skip:focus {
+  top: 1rem;
+}
+
+/* A wall panel: colour block with a slanted seam and one tilted facet. */
+.panel {
+  position: relative;
+  isolation: isolate;
+  margin-top: calc(-1 * var(--seam));
+  padding-block: calc(var(--seam) + clamp(4rem, 8vw, 7rem)) calc(var(--seam) + clamp(4rem, 8vw, 7rem));
+  background: var(--wall);
+  clip-path: polygon(0 var(--seam), 100% 0, 100% 100%, 0 100%);
+}
+
+.panel.flip {
+  clip-path: polygon(0 0, 100% var(--seam), 100% 100%, 0 100%);
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--facet);
+  clip-path: polygon(58% 0, 100% 0, 100% 72%);
+}
+
+.panel.flip::before {
+  clip-path: polygon(0 30%, 34% 100%, 0 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
