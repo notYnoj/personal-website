@@ -42,7 +42,7 @@ export const parts: { id: string; name: string; entries: Entry[] }[] = [
         ],
       },
       {
-        what: 'Research Assistant',
+        what: 'Synthetic Chemistry Research Assistant',
         where: 'University of Chicago, Rawal Group',
         when: 'Summer 2025 to Winter 2026',
         did: ['Synthesized bismuth-based catalysts and tested how well they work.'],
