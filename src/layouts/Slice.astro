@@ -1,0 +1,123 @@
+---
+// A blog section's page, zoomed in on its slice of the avocado: its name on the left, what's in it on the right.
+import Blog from './Blog.astro';
+import type { SectionId } from '../site.config';
+
+interface Props {
+  id: SectionId;
+  name: string;
+  title?: string;
+  kind?: string;
+  about?: string;
+  /** The slice with the pit. */
+  core?: boolean;
+  tabs?: { name: string; href: string; current: boolean }[];
+}
+const { id, name, title, kind, about, core = false, tabs } = Astro.props;
+const tab = tabs?.find((t) => t.current && t !== tabs[0]);
+const full = [title ? `${name}: ${title}` : name, tab?.name].filter(Boolean).join(', ');
+const description = [kind, about].filter(Boolean).join('. ');
+---
+<Blog title={full} description={description || undefined} tone={core ? 'pit' : 'flesh'} section={id} footer={false}>
+  <div class:list={['page', { core }]}>
+    <div class="wrap">
+      <div class="head">
+        <h1>{name} {title && <span>{title}</span>}</h1>
+        {kind && <p class="kind">{kind}</p>}
+        {about && <p class="about">{about}</p>}
+        {tabs && (
+          <nav aria-label={`${name} posts`}>
+            {tabs.map((t) => <a href={t.href} aria-current={t.current ? 'page' : undefined}>{t.name}</a>)}
+          </nav>
+        )}
+      </div>
+      <div class="list"><slot /></div>
+    </div>
+  </div>
+</Blog>
+<style>
+  /* Its edge just shows in the far corner. */
+  .page {
+    display: grid;
+    background: radial-gradient(circle farthest-corner at 22% 0%, transparent 80%, #dbe28c 80.1% 88%, #a9c853 88.1%);
+  }
+  .page.core {
+    background: radial-gradient(circle farthest-corner at 22% 0%, transparent 80%, #7a4728 80.1% 88%, #875331 88.1%);
+  }
+  .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 2.5rem 5rem;
+    align-items: center;
+    padding-block: 7rem 4rem;
+  }
+  /* With tabs, only this side changes from one to the next. */
+  .list,
+  .head:not(:has(nav)) {
+    animation: arrive 0.45s ease-out backwards;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(4.5rem, 8.5vw, 7.5rem);
+    line-height: 0.95;
+  }
+  h1 span {
+    display: block;
+    margin-top: 0.4em;
+    font-size: clamp(1.7rem, 2.9vw, 2.4rem);
+    line-height: 1.1;
+  }
+  .kind {
+    margin-top: 0.75rem;
+    color: #c9e07a;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .about {
+    max-width: 28rem;
+    margin-top: 0.75rem;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+  /* Clear of the big letters' tails. */
+  h1:not(:has(span)) + .about {
+    margin-top: 1.75rem;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 2rem;
+  }
+  nav a {
+    padding: 0.45rem 1.2rem 0.5rem;
+    border-radius: 999px;
+    background: rgb(251 247 214 / 0.16);
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+  nav a:hover {
+    background: rgb(251 247 214 / 0.3);
+  }
+  nav a[aria-current] {
+    background: #c9e07a;
+    color: #23371d;
+  }
+  @media (max-width: 56rem) {
+    .wrap {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      padding-top: 9rem;
+    }
+  }
+</style>

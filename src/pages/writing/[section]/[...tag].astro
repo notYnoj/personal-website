@@ -1,0 +1,24 @@
+---
+// One section of the blog, like ASI, and a page for each of its tags. They are listed in site.config.ts.
+import Slice from '../../../layouts/Slice.astro';
+import PostList from '../../../components/PostList.astro';
+import { getSections } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  // The first section is the pit, so its page is too.
+  return (await getSections()).flatMap((section, i) =>
+    [undefined, ...Object.keys(section.tags ?? {})].map((tag) => ({ params: { section: section.id, tag }, props: { section, core: i === 0 } })),
+  );
+}
+const { section, core } = Astro.props;
+const { id, name, title, kind, about, href, tags } = section;
+const { tag } = Astro.params;
+const posts = tag ? section.posts.filter((p) => p.data.tag === tag) : section.posts;
+const tabs = tags && [
+  { name: 'All', href, current: !tag },
+  ...Object.entries(tags).map(([key, label]) => ({ name: label, href: `${href}${key}/`, current: key === tag })),
+];
+---
+<Slice id={id} name={name} title={title} kind={kind} about={about} core={core} tabs={tabs}>
+  <PostList posts={posts} heading="h2" />
+</Slice>

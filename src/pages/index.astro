@@ -1,380 +1,226 @@
 ---
+// The home page, all on one screen. Picking a panel grows it into that page.
 import Base from '../layouts/Base.astro';
-import Wall from '../components/Wall.astro';
-import PostList from '../components/PostList.astro';
-import ProjectArt from '../components/ProjectArt.astro';
-import { site, projects } from '../site.config';
-import { getPosts } from '../lib/posts';
+import { outline, pit } from '../lib/avocado';
+import { pages } from '../lib/pages';
 import { url } from '../lib/url';
+import { blog, site } from '../site.config';
 
-const posts = await getPosts();
-const facts = Object.entries(site.climbing).filter(([, v]) => v);
+// Widths of the panels, left to right. Their tops line up into one slope across the page.
+const doors = [
+  ...pages.map((p) => ({ ...p, wide: 1, front: `var(--${p.color})`, back: `var(--${p.color}-pale)` })),
+  { id: 'blog', name: blog.name, about: blog.intro, href: url('/writing/'), wide: 1.5, front: '#263a1e', back: '#263a1e' },
+];
+const total = doors.reduce((sum, d) => sum + d.wide, 0);
+const placed = doors.map((d, i) => {
+  const start = doors.slice(0, i).reduce((sum, x) => sum + x.wide, 0);
+  return { ...d, left: 1 - start / total, right: 1 - (start + d.wide) / total };
+});
 ---
 <Base home>
-  <section class="hero">
-    <svg class="facets" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <polygon points="46,0 100,0 100,34" fill="#dbe4fd" />
-      <polygon points="46,0 100,34 62,100 38,100" fill="#b9c9f6" />
-      <polygon points="100,34 100,100 62,100" fill="#c3d1f9" />
-    </svg>
+  <div class="home">
     <div class="wrap">
-      <div class="intro">
-        <h1>{site.name}</h1>
-        <p>{site.intro}</p>
-        <a class="button" href={url('/writing/')}>Read the blog</a>
-      </div>
-      <div class="climb">
-        <Wall />
-        <p class="tag">tap a hold,<br />I'll climb to it</p>
-      </div>
+      <h1>{site.name}</h1>
+      <p>{site.intro}</p>
     </div>
-  </section>
-
-  <section class="panel writing" id="writing">
-    <div class="wrap">
-      <div class="head">
-        <h2 class="section-title">Working out AI safety</h2>
-        <p class="lede">Notes on what I'm reading, testing and stuck on. Each post says how sure I am of it.</p>
-      </div>
-      <PostList posts={posts.slice(0, 4)} />
-      {posts.length > 4 && <p class="more"><a href={url('/writing/')}>All {posts.length} posts</a></p>}
-    </div>
-  </section>
-
-  <section class="panel flip projects" id="projects">
-    <div class="wrap">
-      <h2 class="section-title">Built from scratch</h2>
-      <div class="grid">
-        {projects.map((p) => (
-          <a class="project" href={p.href}>
-            <div class="art"><ProjectArt kind={p.art} /></div>
-            <div class="copy">
-              <h3>{p.title}</h3>
-              <p>{p.text}</p>
-              <p class="made">{p.made}</p>
-            </div>
-          </a>
-        ))}
-      </div>
-      <p class="more"><a href={site.links.github}>More on GitHub</a></p>
-    </div>
-  </section>
-
-  <section class="panel about" id="about">
-    <div class="wrap">
-      <div>
-        <h2 class="section-title">Hi, I'm {site.name}</h2>
-        {site.about.map((p) => <p class="para">{p}</p>)}
-      </div>
-      {facts.length > 0 ? (
-        <dl>
-          {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-        </dl>
-      ) : (
-        <svg class="draw" viewBox="0 0 300 420" aria-hidden="true">
-          <path class="sling" d="M150 118V292" />
-          <path class="stitch" d="M150 134V276" />
-          <g class="biner" style="--c: var(--lilac)">
-            <path d="M118 40C118 14 182 8 188 40L180 112C176 138 130 138 126 112Z" />
-            <path class="gate" d="M187 52L181 100" />
-          </g>
-          <g class="biner" style="--c: var(--mint)">
-            <path d="M126 298C130 272 176 272 180 298L190 372C190 408 116 408 116 376Z" />
-            <path class="gate" d="M181 308L188 356" />
-          </g>
-          <path class="rope" d="M20 900C40 640 96 398 152 390C208 384 262 600 300 900" />
-          <path class="braid" d="M20 900C40 640 96 398 152 390C208 384 262 600 300 900" />
-        </svg>
-      )}
-    </div>
-  </section>
+    <nav aria-label="Main" style={`--columns: ${doors.map((d) => `${d.wide}fr`).join(' ')}`}>
+      {placed.map((d, i) => (
+        <a
+          href={d.href}
+          class:list={{ blog: d.id === 'blog' }}
+          data-left={d.left}
+          data-right={d.right}
+          style={`--left: ${d.left}; --right: ${d.right}; --front: ${d.front}; --back: ${d.back}; --i: ${i}`}
+        >
+          <span class="name">{d.name}</span>
+          <span class="note">{d.about}</span>
+          {d.id === 'blog' && (
+            <svg viewBox="0 0 1120 520" aria-hidden="true">
+              <clipPath id="skin"><path d={outline} /></clipPath>
+              <g clip-path="url(#skin)">
+                <path fill="#f3f0b9" d={outline} />
+                <path fill="none" stroke="#dbe28c" stroke-width="74" d={outline} />
+                <path fill="none" stroke="#9dbf45" stroke-width="36" d={outline} />
+                <circle fill="#e2dc92" cx={pit.x} cy={pit.y} r={pit.r + 13} />
+                <circle fill="#6e3d21" cx={pit.x} cy={pit.y} r={pit.r} />
+              </g>
+            </svg>
+          )}
+        </a>
+      ))}
+    </nav>
+  </div>
 </Base>
+<script>
+  import { growInto } from '../lib/grow';
+
+  const stacked = matchMedia('(max-width: 48rem)');
+
+  growInto(document.querySelectorAll<HTMLElement>('.home nav a'), (link) => {
+    const { left, right } = (link as HTMLElement).dataset;
+    const box = link.getBoundingClientRect();
+    // The same slope the styles below cut into the panel.
+    const drop = stacked.matches ? innerWidth * 0.05 : box.height * 0.34;
+    const a = box.top + drop * (stacked.matches ? 1 : Number(left));
+    const b = box.top + drop * (stacked.matches ? 0 : Number(right));
+    const foot = Math.min(box.bottom, innerHeight);
+    const style = getComputedStyle(link);
+    return [
+      {
+        background: style.getPropertyValue('--front'),
+        clipPath: `polygon(${box.left}px ${a}px, ${box.right}px ${b}px, ${box.right}px ${foot}px, ${box.left}px ${foot}px)`,
+      },
+      {
+        background: style.getPropertyValue('--back'),
+        clipPath: `polygon(0px 0px, ${innerWidth}px 0px, ${innerWidth}px ${innerHeight}px, 0px ${innerHeight}px)`,
+      },
+    ];
+  });
+</script>
 <style>
-  .hero {
+  .home {
     position: relative;
-    isolation: isolate;
+    height: 100svh;
+    min-height: 36rem;
+    overflow: clip;
     background: var(--sky);
-    padding-bottom: var(--seam);
   }
-  .hero::after {
-    /* T-nut grid, the drilled holes in a gym wall */
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(circle, rgb(42 35 82 / 0.17) 0 2px, transparent 2.6px) 0 0 / 44px 44px;
-  }
-  .facets {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    width: 100%;
-    height: 100%;
-  }
-  .hero .wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    align-items: center;
-    gap: 2rem;
-    min-height: min(100svh, 60rem);
-    padding-top: 5rem;
+  .wrap {
+    --name: clamp(4rem, min(9.6vw, 19svh), 12rem);
+    max-width: none;
+    padding-top: clamp(4.75rem, 13svh, 9rem);
   }
   h1 {
+    margin-left: -0.03em;
     font-family: var(--display);
     font-weight: 400;
-    font-size: clamp(6rem, 17vw, 14rem);
+    font-size: var(--name);
     line-height: 0.95;
-    margin-left: -0.03em;
-    /* clears the tail of the j */
-    margin-bottom: 0.2em;
   }
-  .intro p {
+  p {
     max-width: 25rem;
-    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
-    line-height: 1.45;
-    text-wrap: pretty;
-  }
-  .button {
-    display: inline-block;
-    margin-top: 2rem;
-    padding: 0.8rem 1.6rem 0.85rem;
-    /* lopsided like a hold */
-    border-radius: 28px 34px 26px 36px / 32px 26px 36px 28px;
-    background: var(--ink);
-    color: #fff;
-    font-weight: 700;
-    text-decoration: none;
-    transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
-  }
-  .button:hover {
-    transform: translateY(-3px) rotate(-1.5deg);
-  }
-  .climb {
-    position: relative;
-    justify-self: center;
-    width: min(100%, calc((100svh - 6rem) * 0.75), 40rem);
-    aspect-ratio: 3 / 4;
-  }
-  .tag {
-    position: absolute;
-    left: -3%;
-    bottom: 13%;
-    padding: 0.5rem 0.85rem;
-    background: #fff;
-    border-radius: 4px;
-    font-family: var(--marker);
-    font-weight: 500;
-    font-size: 1rem;
-    line-height: 1.25;
-    rotate: -5deg;
-    pointer-events: none;
-  }
-  .writing {
-    --wall: var(--butter-wall);
-    --facet: var(--butter-wall-deep);
-  }
-  .projects {
-    --wall: var(--mint-wall);
-    --facet: var(--mint-wall-deep);
-  }
-  .about {
-    --wall: var(--pink-wall);
-    --facet: var(--pink-wall-deep);
-  }
-  .head {
-    display: grid;
-    gap: 1rem;
-    margin-bottom: 3rem;
-  }
-  .more {
-    margin-top: 2.5rem;
-    font-weight: 600;
-  }
-  .projects .more a {
-    text-decoration-color: var(--ink);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
-    margin-top: 3rem;
-  }
-  .project {
-    display: flex;
-    flex-direction: column;
-    background: #f3fcf7;
-    border-radius: 20px;
-    overflow: hidden;
-    text-decoration: none;
-    transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
-  }
-  .project:hover {
-    transform: translateY(-5px);
-  }
-  .project:hover h3 {
-    text-decoration-color: var(--ink);
-  }
-  .art {
-    padding: 1.25rem 1.25rem 0;
-  }
-  .copy {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 1.25rem 1.75rem 1.75rem;
-  }
-  .project h3 {
-    font-size: 1.45rem;
-    line-height: 1.2;
-    text-decoration: underline transparent 0.12em;
-    text-underline-offset: 0.18em;
-  }
-  .project p {
-    color: var(--ink-soft);
-    font-size: 1.05rem;
-    line-height: 1.5;
-    text-wrap: pretty;
-  }
-  .project .made {
-    margin-top: auto;
-    padding-top: 0.4rem;
-    font-family: var(--mono);
-    font-size: 0.92rem;
-    color: var(--ink);
-  }
-  .project:first-child {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    align-items: center;
-  }
-  .project:first-child .art {
-    padding: 1.5rem;
-  }
-  .project:first-child h3 {
-    font-size: 2.1rem;
-  }
-  .project:first-child p {
-    font-size: 1.15rem;
-  }
-  .project:first-child .made {
-    font-size: 0.95rem;
-  }
-  .about .wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 3rem;
-    align-items: center;
-  }
-  .para {
     margin-top: 1.25rem;
-    max-width: 36rem;
-    font-size: 1.25rem;
+    font-size: clamp(1.15rem, 1.7vw, 1.4rem);
+    line-height: 1.4;
     text-wrap: pretty;
   }
-  dl {
+  nav {
+    position: absolute;
+    inset: auto 0 0;
     display: grid;
-    gap: 1.1rem;
-    justify-items: start;
-    font-family: var(--marker);
+    grid-template-columns: var(--columns);
+    height: 64svh;
+    min-height: 23rem;
+    container-type: size;
   }
-  dl div {
-    padding: 0.75rem 1.25rem;
-    background: #fff;
-    border-radius: 4px;
-    rotate: -2deg;
+  nav a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    /* A little spare at the bottom, so lifting one leaves no gap. */
+    height: calc(100% + 1.5rem);
+    margin-right: -1px;
+    /* Starts just under the slope. */
+    padding: calc(var(--left) * 34cqh + 1rem) 1.75rem 0 clamp(1.25rem, 2.2vw, 2.25rem);
+    background: var(--front);
+    clip-path: polygon(0 calc(var(--left) * 34%), 100% calc(var(--right) * 34%), 100% 100%, 0 100%);
+    text-decoration: none;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 70ms) backwards;
   }
-  dl div:nth-child(even) {
-    rotate: 1.5deg;
-    margin-left: 2.5rem;
+  /* In line with the name above it. */
+  nav a:first-child {
+    padding-left: var(--gutter);
   }
-  dt {
-    font-size: 1rem;
-    color: var(--ink-soft);
+  @keyframes rise {
+    from {
+      transform: translateY(100%);
+    }
   }
-  dd {
-    font-size: 1.4rem;
+  nav a:is(:hover, :focus-visible) {
+    transform: translateY(-1.25rem);
+  }
+  nav a:focus-visible {
+    outline: none;
+  }
+  nav a:focus-visible .name {
+    text-decoration: underline;
+  }
+  .name {
+    font-family: var(--display);
+    font-size: clamp(1.9rem, 3.4vw, 3.1rem);
+    line-height: 1;
+  }
+  .note {
+    max-width: 17rem;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.4;
+    text-wrap: balance;
   }
-  .draw {
-    width: min(100%, 19rem);
-    justify-self: center;
-    overflow: visible;
+  /* The blog is its own thing, so it stands a little apart. */
+  .blog {
+    margin-left: 1.75rem;
+    color: #f7f4cf;
   }
-  .draw path {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  svg {
+    position: absolute;
+    left: 16%;
+    bottom: -9%;
+    height: 62%;
   }
-  .draw .sling {
-    stroke: var(--butter);
-    stroke-width: 30;
+  /* One was picked: its words and the rest of the page get out of the way. */
+  .name,
+  .note,
+  svg {
+    transition: opacity 0.2s;
   }
-  .draw .stitch {
-    stroke: var(--ink);
-    stroke-width: 2.5;
-    stroke-dasharray: 7 7;
+  :global(.going) :is(.name, .note, svg) {
+    opacity: 0;
   }
-  .draw .biner path {
-    stroke: var(--c);
-    stroke-width: 15;
-  }
-  .draw .biner .gate {
-    stroke: var(--ink);
-    stroke-width: 7;
-  }
-  .draw .rope {
-    stroke: var(--ink);
-    stroke-width: 17;
-  }
-  .draw .braid {
-    stroke: var(--pink);
-    stroke-width: 6;
-    stroke-dasharray: 9 14;
-  }
-  @media (max-width: 60rem) {
-    .grid {
-      grid-template-columns: 1fr 1fr;
+
+  /* Taller than wide: the name goes on two lines. */
+  @media (max-aspect-ratio: 1) {
+    .wrap {
+      --name: min(17vw, 13svh);
     }
-    .project:last-child {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      align-items: center;
+    h1 {
+      width: min-content;
     }
   }
+
+  /* On a phone the panels stack, each with its own small slope. */
   @media (max-width: 48rem) {
-    .hero .wrap {
+    .wrap {
+      --name: min(18vw, 7rem);
+      padding-top: 2.75rem;
+    }
+    p {
+      margin-top: 0.9rem;
+      font-size: clamp(1rem, 4.9vw, 1.3rem);
+    }
+    nav {
       grid-template-columns: 1fr;
-      min-height: 0;
-      gap: 2.5rem;
-      padding-top: 6.5rem;
+      grid-template-rows: 1fr 1fr 1fr 1.8fr;
+      height: calc(100svh - 1.9 * min(18vw, 7rem) - 9.75rem);
     }
-    .climb {
-      width: min(100%, 30rem);
+    nav a {
+      gap: 0.3rem;
+      height: calc(100% + 5vw);
+      margin: -5vw 0 0;
+      padding: calc(5vw + 0.35rem) var(--gutter) 0;
+      clip-path: polygon(0 5vw, 100% 0, 100% 100%, 0 100%);
     }
-    .tag {
-      left: 0;
+    nav a:is(:hover, :focus-visible) {
+      transform: none;
     }
-    .grid,
-    .about .wrap,
-    .project:first-child,
-    .project:last-child {
-      grid-template-columns: 1fr;
+    .blog .note {
+      max-width: min(11rem, 48vw);
     }
-    .project:first-child h3 {
-      font-size: 1.6rem;
-    }
-    .project:first-child p {
-      font-size: 1.05rem;
-    }
-    .project:first-child .copy {
-      padding-top: 0;
-    }
-    .draw {
-      width: 13rem;
+    svg {
+      left: 54%;
+      bottom: -22%;
+      height: 92%;
     }
   }
 </style>

@@ -1,0 +1,126 @@
+---
+import ProjectArt from './ProjectArt.astro';
+import { site, projects } from '../site.config';
+import { url } from '../lib/url';
+---
+<div class="grid">
+  {projects.map((p) => (
+    <a class="project" href={p.href.startsWith('/') ? url(p.href) : p.href}>
+      <div class="art"><ProjectArt kind={p.art} /></div>
+      <div class="copy">
+        <h2>{p.title}</h2>
+        <p>{p.text}</p>
+        <p class="made">{p.made}</p>
+        {p.when && <p class="when">{p.when}</p>}
+      </div>
+    </a>
+  ))}
+</div>
+<p class="more"><a href={site.links.github}>More on GitHub</a></p>
+<style>
+  .more {
+    margin-top: 2.5rem;
+    font-weight: 600;
+  }
+  .projects .more a {
+    text-decoration-color: var(--ink);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .project {
+    display: flex;
+    flex-direction: column;
+    background: #f3fcf7;
+    border-radius: 20px;
+    overflow: hidden;
+    text-decoration: none;
+    transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .project:hover {
+    transform: translateY(-5px);
+  }
+  .project:hover h2 {
+    text-decoration-color: var(--ink);
+  }
+  .art {
+    padding: 1.25rem 1.25rem 0;
+  }
+  .copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.25rem 1.75rem 1.75rem;
+  }
+  .project h2 {
+    font-size: 1.45rem;
+    line-height: 1.2;
+    text-decoration: underline transparent 0.12em;
+    text-underline-offset: 0.18em;
+  }
+  .project p {
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .project .made {
+    margin-top: auto;
+    padding-top: 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .project .when {
+    margin-top: -0.35rem;
+    font-size: 1rem;
+  }
+  .project:first-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+  }
+  .project:first-child .art {
+    padding: 1.5rem;
+  }
+  .project:first-child h2 {
+    font-size: 2.1rem;
+  }
+  .project:first-child p {
+    font-size: 1.15rem;
+  }
+  .project:first-child .made {
+    font-size: 0.95rem;
+  }
+  /* With room to spare, the smaller cards put their picture beside the words. */
+  @media (min-width: 60.01rem) {
+    .project:not(:first-child) {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      align-items: center;
+    }
+    .project:not(:first-child) .art {
+      padding: 1.25rem 0 1.25rem 1.25rem;
+    }
+  }
+  @media (max-width: 48rem) {
+    .grid,
+    .project:first-child {
+      grid-template-columns: 1fr;
+    }
+    .project:first-child h2 {
+      font-size: 1.6rem;
+    }
+    .project:first-child p {
+      font-size: 1.05rem;
+    }
+    .project:first-child .copy {
+      padding-top: 0;
+    }
+  }
+</style>

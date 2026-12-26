@@ -1,0 +1,33 @@
+/* The blog's own colours. Same names as in global.css, so shared parts repaint themselves. */
+.avocado {
+  --skin: #263a1e;
+  --flesh: #f3f0b9;
+  --pit: #6e3d21;
+
+  --ink: #23371d;
+  --ink-soft: #4a5c3f;
+  --paper: #fff;
+  --sky-deep: #c2d77a;
+  --sky: #dfe9ad;
+  --sky-pale: #fbfbf0;
+  --pink: #7fa832;
+  --pink-pale: #ebf1c9;
+  --butter-pale: var(--flesh);
+}
+
+/* Whole pages in one colour: the blog's front page, a section, and the first section. */
+.avocado.skin {
+  --ink: #f7f4cf;
+  --paper: var(--skin);
+  --sky-pale: var(--skin);
+}
+.avocado.flesh {
+  --sky-pale: var(--flesh);
+}
+.avocado.pit {
+  --ink: #fbf7d6;
+  --ink-soft: #e6d3b4;
+  --paper: var(--pit);
+  --pink: #b5d35c;
+  --sky-pale: var(--pit);
+}

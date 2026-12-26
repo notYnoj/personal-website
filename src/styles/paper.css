@@ -1,0 +1,257 @@
+/* Figures, tables and references inside a post. Papers use most of these. */
+.prose {
+  /* Charts and wide tables may run past the text when there is room beside it. */
+  --wide: 100%;
+}
+
+.prose h4 {
+  margin: 2rem 0 0;
+  font-size: 1.1rem;
+  line-height: 1.35;
+  scroll-margin-top: 2rem;
+}
+
+.prose h4 + * {
+  margin-top: 0.6rem;
+}
+
+.prose :is(sub, sup) {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+.prose :is(figure, .pair) {
+  margin-block: 2rem;
+}
+
+/* The white card is rounded instead, so chart corners stay whole. */
+.prose figure {
+  --img-radius: 0;
+}
+
+.prose figure p:not([class]) {
+  margin: 0;
+  padding: 1.25rem;
+  background: #fff;
+  border-radius: 14px;
+  overflow-x: auto;
+}
+
+.prose figure img {
+  display: block;
+  margin-inline: auto;
+}
+
+.prose figcaption {
+  margin-top: 0.6rem;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.prose figcaption b {
+  color: var(--ink);
+}
+
+/* A wide chart, for ones with small print */
+.prose figure.wide {
+  width: var(--wide);
+}
+
+.prose figure.small img {
+  width: 12rem;
+}
+
+.prose figure.medium img {
+  width: 25rem;
+}
+
+/* A poster fills its card, and opens full size when clicked. */
+.prose figure.poster {
+  width: var(--wide);
+}
+
+.prose figure.poster p:not([class]) {
+  padding: 0;
+}
+
+.prose figure.poster a:has(img) {
+  display: block;
+}
+
+/* One caption over several charts */
+.prose figure.grid {
+  width: var(--wide);
+}
+
+.prose figure.grid p {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1.25rem;
+  align-items: end;
+}
+
+/* Charts side by side, each with its own caption */
+.prose .pair {
+  width: var(--wide);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  column-gap: 1.5rem;
+}
+
+/* Cards in a row match in height, whatever their captions do. */
+.prose .pair figure {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  margin: 0 0 1.5rem;
+}
+
+.prose .pair figure p {
+  display: grid;
+  align-items: center;
+}
+
+.prose .pair.structures {
+  width: 100%;
+}
+
+.prose .pair.structures img {
+  width: 13rem;
+}
+
+.prose figure.table {
+  width: fit-content;
+  max-width: var(--wide);
+  min-width: 100%;
+}
+
+.prose figure.table figcaption {
+  margin: 0 0 0.5rem;
+}
+
+.prose figure.table :is(th, td) {
+  padding-right: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.prose figure.table th {
+  vertical-align: bottom;
+}
+
+.prose figure.table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+/* A numbered heading: <h3 id="..." class="step"><span>1</span> Heading</h3>. The number sits in a pit. */
+.prose h3.step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  margin-top: 3.25rem;
+  font-size: 1.45rem;
+  text-wrap: balance;
+}
+
+.prose h3.step span {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--pit);
+  color: #fbf7d6;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.prose .signed {
+  font-family: var(--display);
+  font-size: 1.75rem;
+}
+
+.prose .note {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.prose .abstract {
+  margin-top: 2rem;
+  padding: 1.5rem 1.75rem;
+  background: var(--butter-pale);
+  border-radius: 16px 20px 15px 19px;
+}
+
+.prose .abstract > h2:first-child {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.prose .abstract p {
+  margin-top: 0.75rem;
+}
+
+/* Measured values, set apart from the procedure they came from */
+.prose .data {
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border-radius: 14px;
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.prose .cite {
+  white-space: nowrap;
+}
+
+.prose .cite a {
+  text-decoration-thickness: 0.1em;
+}
+
+.prose .refs {
+  padding-left: 2.2rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.prose .refs li {
+  scroll-margin-top: 4rem;
+}
+
+.prose .refs li:target {
+  background: var(--butter-pale);
+  box-shadow: 0 0 0 0.4rem var(--butter-pale);
+  border-radius: 4px;
+}
+
+@media (min-width: 84rem) {
+  .prose {
+    --wide: 56rem;
+  }
+}
+
+@media (max-width: 44rem) {
+  /* Reaction routes are long: let them scroll sideways instead of shrinking to nothing. */
+  .prose figure.route img {
+    width: 40rem;
+    max-width: none;
+  }
+
+  .prose figure p:not([class]) {
+    padding: 0.9rem;
+  }
+
+  .prose .abstract {
+    padding: 1.25rem;
+  }
+}

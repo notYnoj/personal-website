@@ -1,94 +1,100 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import StatusTag from './StatusTag.astro';
-import { formatDate } from '../lib/posts';
+import PaperTag from './PaperTag.astro';
+import { formatDate, slide, statuses, type Post } from '../lib/posts';
+import { getSection } from '../site.config';
 import { url } from '../lib/url';
-const { posts, heading: H = 'h3' } = Astro.props as { posts: CollectionEntry<'writing'>[]; heading?: 'h2' | 'h3' };
+
+interface Props {
+  posts: Post[];
+  heading?: 'h2' | 'h3';
+}
+const { posts, heading: H = 'h3' } = Astro.props;
 ---
 {posts.length === 0 ? (
-  <p class="empty">Nothing up yet. The first post is still a project.</p>
+  <p class="empty">Nothing here yet.</p>
 ) : (
   <ul>
     {posts.map((post) => (
       <li>
         <a href={url(`/writing/${post.id}/`)}>
-          <H class="title">{post.data.title}</H>
+          <H class:list={['title', { long: post.data.paper }]}><span style={slide(post)}>{post.data.title}</span></H>
           <p class="desc">{post.data.description}</p>
+          <p class="meta">
+            {post.data.paper ? (
+              <>
+                <PaperTag />
+                <span>{post.data.paper.stage}, {post.data.date.getUTCFullYear()}</span>
+              </>
+            ) : (
+              <>
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                {post.data.tag && <span>{getSection(post.data.section).tags?.[post.data.tag]}</span>}
+                {post.data.status && <span>{statuses[post.data.status].label}</span>}
+              </>
+            )}
+            {post.data.draft && <span class="draft">Draft, not public</span>}
+          </p>
         </a>
-        <div class="meta">
-          <StatusTag status={post.data.status} />
-          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-          {post.data.draft && <span class="draft">Draft, not public</span>}
-        </div>
       </li>
     ))}
   </ul>
 )}
 <style>
   ul {
-    list-style: none;
     padding: 0;
+    list-style: none;
   }
   li {
-    display: grid;
-    grid-template-columns: 1fr 13rem;
-    gap: 0.75rem 3rem;
-    padding-block: 1.75rem;
     border-top: 3px solid var(--ink);
   }
   li:last-child {
     border-bottom: 3px solid var(--ink);
   }
   a {
+    display: block;
+    padding-block: 1.5rem;
     text-decoration: none;
   }
   .title {
-    font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+    font-size: clamp(1.4rem, 2.2vw, 1.75rem);
     font-weight: 700;
     line-height: 1.2;
     text-decoration: underline transparent 0.12em;
     text-underline-offset: 0.18em;
     transition: text-decoration-color 0.15s;
   }
+  /* Papers have long titles. */
+  .long {
+    font-size: clamp(1.15rem, 1.7vw, 1.35rem);
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .title span {
+    display: inline-block;
+  }
   a:hover .title {
     text-decoration-color: var(--ink);
   }
   .desc {
     margin-top: 0.4rem;
-    max-width: 38rem;
     color: var(--ink-soft);
+    text-wrap: pretty;
   }
   .meta {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.25rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.75rem;
     font-size: 1rem;
   }
-  time {
-    color: var(--ink-soft);
-  }
   .draft {
-    font-family: var(--marker);
-    font-size: 0.95rem;
-    background: #fff;
-    padding: 0.1rem 0.6rem;
-    border-radius: 4px;
-    rotate: -1deg;
+    font-weight: 700;
   }
   .empty {
+    padding-block: 1.75rem;
+    border-block: 3px solid var(--ink);
     font-size: 1.35rem;
     font-weight: 600;
-    padding-block: 2rem;
-    border-block: 3px solid var(--ink);
-  }
-  @media (max-width: 44rem) {
-    li {
-      grid-template-columns: 1fr;
-    }
-    .meta {
-      flex-flow: row wrap;
-      gap: 0.25rem 1.25rem;
-    }
   }
 </style>

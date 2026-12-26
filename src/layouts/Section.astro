@@ -1,0 +1,28 @@
+---
+// One main page, painted in its own colour.
+import Base from './Base.astro';
+import { getPage, type PageId } from '../lib/pages';
+
+interface Props {
+  id: PageId;
+  description: string;
+  footer?: boolean;
+}
+const { id, ...rest } = Astro.props;
+const { name, color } = getPage(id);
+---
+<Base title={name} {...rest}>
+  <div class="page" style={`--back: var(--${color}-pale); --facet: var(--${color}-deep)`}>
+    <div class="wrap">
+      <h1 class="section-title">{name}</h1>
+      <slot />
+    </div>
+  </div>
+</Base>
+<style>
+  .page {
+    overflow: clip;
+    background: linear-gradient(100deg, var(--back) 62%, var(--facet) 62.05%);
+    padding-block: 9rem calc(var(--seam) + 5rem);
+  }
+</style>

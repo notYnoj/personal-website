@@ -22,7 +22,9 @@ writeFileSync(file, `---
 title: ${JSON.stringify(title)}
 description: "One sentence on what this post says."
 date: ${date}
-status: projecting   # projecting, linking or sent
+section: asi         # asi, papers or updates
+tag: casual          # formal or casual, for asi. Delete this line in other sections
+status: early        # early, mostly or sure. Delete this line if it doesn't apply
 draft: true          # change to false to publish
 ---
 

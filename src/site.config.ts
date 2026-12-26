@@ -1,55 +1,90 @@
 // Everything personal lives here. Leave a field as '' and it stays off the site.
 
 export const site = {
-  name: 'Ynoj',
-  title: 'Ynoj',
-  description: 'Neural nets from scratch, notes on AI safety, and rock climbing.',
-  intro: 'I build neural nets from scratch, write about AI safety, and climb rocks.',
-
-  about: [
-    "I learn things by building them the hard way. So far that means an autograd engine in raw CUDA, a CNN in plain C++, and a lot of Codeforces problems.",
-    "Lately I've been getting into AI safety. This site is where I work through it in public, including the parts I'm still confused about.",
-    "Away from the keyboard, I climb.",
-  ],
+  name: 'Jonathan Alvarado',
+  title: 'Jonathan Alvarado',
+  description: 'Neural nets from scratch and notes on AI safety.',
+  intro: 'I build neural nets from scratch and write about AI safety.',
 
   links: {
     github: 'https://github.com/notYnoj',
-    email: '',
-    linkedin: '',
+    email: 'avocado@mit.edu',
+    linkedin: 'https://linkedin.com/in/avocadoatmitedu',
     lesswrong: '',
   },
-
-  // Shown as route tags in the About section once filled in.
-  climbing: {
-    'Home gym': '',
-    'Favorite style': '',
-    'Hardest send': '',
-    'Current project': '',
-  } as Record<string, string>,
 };
 
-export type ArtKind = 'graph' | 'letters' | 'weights' | 'layers';
+interface Section {
+  name: string;
+  /** Spells the name out. */
+  title?: string;
+  /** Says plainly what it is, if the name and title don't. */
+  kind?: string;
+  about?: string;
+  /** Posts here can carry one of these tags. Each tag gets a page, next to the one with everything. */
+  tags?: Record<string, string>;
+}
+
+// The blog, which stands apart from the rest of the site. Each section is a slice of the avocado and has its own page,
+// in this order. The first one gets the pit.
+export const blog = {
+  name: 'Blog',
+  intro: 'AI safety research, papers and updates.',
+  sections: {
+    asi: {
+      name: 'ASI',
+      title: "Avocado's Safety Ideas",
+      kind: 'AI safety research',
+      tags: { formal: 'Formal', casual: 'Casual' },
+    },
+    papers: {
+      name: 'Papers',
+      about: 'The formal ones, with authors, figures and references.',
+    },
+    updates: {
+      name: 'Updates',
+      title: "What I'm up to",
+    },
+  } satisfies Record<string, Section>,
+};
+
+export type SectionId = keyof typeof blog.sections;
+export const getSection = (id: SectionId): Section => blog.sections[id];
+
+// The main pages, in the order they appear on the home page and in the top menu. `about` goes under the name
+// on the home page. The resume's words are in resume.ts.
+export const pages = {
+  resume: { name: 'Resume', about: 'School, research, awards' },
+  projects: { name: 'Projects', about: "Things I've built" },
+  contact: { name: 'Contact', about: 'Email, LinkedIn, GitHub' },
+};
+
+// The first one gets the big card. `href` is where the card goes: a GitHub repo, or a page of its own like the centrifuge's.
+export type ArtKind = 'graph' | 'letters' | 'weights' | 'centrifuge' | 'search';
 
 export const projects: {
   title: string;
   href: string;
   made: string;
+  when?: string;
   art: ArtKind;
   text: string;
 }[] = [
   {
     title: 'cudagrad',
     href: 'https://github.com/notYnoj/cudagrad',
-    made: 'C++, CUDA',
+    made: 'C++20, CUDA, Nsight',
+    when: 'Summer 2026',
     art: 'graph',
-    text: "An autograd engine where every forward and backward pass is a CUDA kernel I wrote by hand. It trains a CNN 3.35× slower per epoch than PyTorch, and the README tracks down where that time goes.",
+    text: "An autograd engine where every forward and backward pass is a CUDA kernel I wrote by hand. It matches PyTorch to 2e-6 and cut EMNIST epochs from about 630 s to 2.5 s. It trains a CNN 3.35× slower per epoch than PyTorch, and the README tracks down where that time goes.",
   },
   {
     title: 'WordHunt AI',
     href: 'https://github.com/notYnoj/WordHunt-AI',
-    made: 'C++, Objective-C',
+    made: 'C++, Objective-C, OpenCV',
+    when: 'Spring to Summer 2026',
     art: 'letters',
-    text: 'A bot that plays Word Hunt for you. It reads the board with a CNN built without any ML framework, then traces the words itself.',
+    text: 'A bot that plays Word Hunt for you. It reads the board with a CNN I trained from scratch, no ML framework (96% letter accuracy). A multithreaded search over a double-array trie finds every word in under 50 ms, then the bot traces them itself.',
   },
   {
     title: 'Weight-space compression',
@@ -59,10 +94,19 @@ export const projects: {
     text: "I had a coding agent shrink WordHunt AI's CNN with no retraining allowed. It cut 28.52% of the parameters for 0.29 points of accuracy.",
   },
   {
-    title: 'Neural net from scratch, with memes',
-    href: 'https://github.com/notYnoj/splash-CNN-from-scratch',
-    made: 'Python',
-    art: 'layers',
-    text: 'A lab for a Splash class. Students write LeNet-5 in pure Python, then train it to tell memes apart.',
+    title: 'Centrifuge',
+    href: '/projects/centrifuge/',
+    made: 'Arduino, C++, 3D printing',
+    when: 'Summer to Winter 2025',
+    art: 'centrifuge',
+    text: 'A working centrifuge for under $30, with a circuit I designed and parts I 3D printed. It measures its own speed and corrects it. Pictures inside.',
+  },
+  {
+    title: 'Scaffold',
+    href: 'https://github.com/notYnoj/scaffold',
+    made: 'Agentic AI, MongoDB',
+    when: 'Sep 2026',
+    art: 'search',
+    text: 'An AI coding tutor from HackMIT 2026. I built its retrieval and diagnostic system with MongoDB Atlas Vector Search.',
   },
 ];

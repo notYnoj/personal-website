@@ -8,19 +8,33 @@ Built with [Astro](https://astro.build). Hosted free on GitHub Pages.
 npm run new "My post title"
 ```
 
-That creates a Markdown file in `src/content/writing/`. Write in it, set `draft: false`, then commit and push. Drafts show up while you run the site locally and never go live, though their text is readable in the repo if the repo is public.
+That creates a Markdown file in `src/content/writing/`. Write in it, pick its `section`, set `draft: false`, then commit and push. Drafts show up while you run the site locally and never go live, though their text is readable in the repo if the repo is public.
 
-`status` tells readers how sure you are:
+For a research paper, add a `paper:` block at the top of the file. [cyclen-catalysts.md](src/content/writing/cyclen-catalysts.md) shows every field, plus how to lay out figures, tables and references. If a running site doesn't pick up a new field, restart `npm run dev`.
+
+`section` is where it goes in the blog: `asi`, `papers` or `updates`. To rename, add or remove sections, edit `blog` in `src/site.config.ts`.
+
+ASI posts can also have a `tag`: `formal` or `casual`. The post then shows up on that tab of the ASI page as well as under All. Tags are set in the same place as the sections.
+
+`credits` is an optional list under a post's title, like who wrote it. [rethinking-training.md](src/content/writing/rethinking-training.md) shows that, numbered headings and captioned charts.
+
+`status` tells readers how sure you are. Delete the line on posts where that makes no sense:
 
 | status | shows as | means |
 |---|---|---|
-| `projecting` | Projecting | Early thoughts |
-| `linking` | Linking it | Mostly holds together |
-| `sent` | Sent | You'd defend it |
+| `early` | Early thoughts | Parts are probably wrong |
+| `mostly` | Mostly holds up | Not tested hard yet |
+| `sure` | Pretty sure | You'd defend it |
 
 ## Change the personal bits
 
-Your name, intro, about text, links, climbing facts and projects are all in `src/site.config.ts`. Anything left as `''` stays hidden.
+Your name, intro, contact links, blog sections, page names and projects are all in `src/site.config.ts`. Links left as `''` stay hidden.
+
+Your resume is in `src/resume.ts`. Each part there is a tab on the Resume page, which links to Projects instead of repeating them.
+
+The centrifuge's pictures and captions are in `src/pages/projects/centrifuge.astro`.
+
+The home page has a panel for each main page, plus one for the blog. The blog has its own colours and its own menu.
 
 ## Work on it from any computer
 

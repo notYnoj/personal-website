@@ -1,0 +1,167 @@
+---
+// An avocado cut into one slice per blog section. The first section gets the end with the pit.
+import { outline, pit } from '../lib/avocado';
+
+interface Props {
+  sections: { id: string; href: string; name: string; title?: string; kind?: string }[];
+  /** Stand it on end, for phones. */
+  upright?: boolean;
+}
+const { sections, upright = false } = Astro.props;
+
+const slant = 16;
+
+const n = sections.length;
+const gap = 20;
+const firstCut = n === 1 ? 1400 : n === 2 ? 560 : 478;
+const cuts = [-300, ...Array.from({ length: n - 1 }, (_, i) => firstCut + ((1116 - firstCut) / (n - 1)) * i), 1400];
+
+/** Two short lines read better than one long one. */
+function lines(text: string) {
+  if (text.length < (upright ? 18 : 13)) return [text];
+  const middle = text.length / 2;
+  const spaces = [...text.matchAll(/ /g)].map((m) => m.index);
+  const at = spaces.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))[0];
+  return at === undefined ? [text] : [text.slice(0, at), text.slice(at + 1)];
+}
+
+const id = upright ? 'up' : 'flat';
+const turn = upright ? 'translate(0 1120) rotate(-90)' : undefined;
+const nameSize = upright ? 66 : 52;
+const titleSize = upright ? 29 : 22;
+const kindSize = upright ? 25 : 20;
+
+const slices = sections.map((s, i) => {
+  const [a, b] = [cuts[i], cuts[i + 1]];
+  const x = i === 0 ? pit.x : (a + Math.min(b, 1084)) / 2;
+  const apart = (i - (n - 1) / 2) * gap;
+  const title = s.title ? lines(s.title) : [];
+  return {
+    ...s,
+    title,
+    core: i === 0,
+    clip: `M${a + slant} -200H${b + slant}L${b - slant} 720H${a - slant}Z`,
+    at: upright ? [260, 1120 - x] : [x, 260],
+    // Centres the name and its lines on that point.
+    top: (nameSize * 0.72 - title.length * titleSize * 1.25 - (s.kind ? kindSize * 1.6 : 0)) / 2,
+    apart: upright ? `0px, ${-apart}px` : `${apart}px, 0px`,
+    away: upright ? `0px, ${-Math.sign(apart || 1) * 900}px` : `${Math.sign(apart || 1) * 900}px, 0px`,
+  };
+});
+---
+<svg class:list={['slices', id]} viewBox={upright ? '0 0 520 1120' : '0 0 1120 520'}>
+  <defs>
+    <clipPath id={`${id}-outline`}><path d={outline} /></clipPath>
+    {slices.map((s) => <clipPath id={`${id}-${s.id}`}><path d={s.clip} /></clipPath>)}
+  </defs>
+  {slices.map((s) => (
+    <a href={s.href} data-core={s.core ? '' : undefined} style={`--apart: ${s.apart}; --away: ${s.away}`}>
+      <g class="lift">
+        <g transform={turn}>
+          <g clip-path={`url(#${id}-${s.id})`}>
+            <g clip-path={`url(#${id}-outline)`}>
+              <path class="flesh" d={outline} />
+              <path class="inner" d={outline} />
+              <path class="rim" d={outline} />
+              {s.core && <circle class="hollow" cx={pit.x} cy={pit.y} r={pit.r + 13} />}
+              {s.core && <circle class="pit" cx={pit.x} cy={pit.y} r={pit.r} />}
+            </g>
+          </g>
+        </g>
+        <text transform={`translate(${s.at[0]} ${s.at[1] + s.top})`} text-anchor="middle">
+          <tspan class="name" font-size={nameSize}>{s.name}</tspan>
+          {s.title.map((line, i) => (
+            <tspan class="title" x="0" dy={titleSize * (i === 0 ? 1.45 : 1.2)} font-size={titleSize}>{line}</tspan>
+          ))}
+          {s.kind && <tspan class="kind" x="0" dy={kindSize * 1.6} font-size={kindSize}>{s.kind}</tspan>}
+        </text>
+      </g>
+    </a>
+  ))}
+</svg>
+<style>
+  .slices {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .flesh {
+    fill: var(--flesh);
+  }
+  .inner,
+  .rim {
+    fill: none;
+  }
+  .inner {
+    stroke: #dbe28c;
+    stroke-width: 74;
+  }
+  .rim {
+    stroke: #9dbf45;
+    stroke-width: 36;
+  }
+  .hollow {
+    fill: #e2dc92;
+  }
+  .pit {
+    fill: var(--pit);
+  }
+  text {
+    fill: #23371d;
+  }
+  [data-core] text {
+    fill: #fbf7d6;
+  }
+  .name {
+    font-family: var(--display);
+  }
+  .title,
+  .kind {
+    font-family: var(--body);
+    font-weight: 600;
+  }
+  .kind {
+    fill: #c9e07a;
+  }
+
+  /* It arrives whole, then the cuts open. */
+  a {
+    outline: none;
+    transform: translate(var(--apart));
+    animation: part 0.7s cubic-bezier(0.6, 0, 0.2, 1) 0.25s backwards;
+    transition: transform 0.45s cubic-bezier(0.6, 0, 0.9, 0.5), opacity 0.45s;
+  }
+  @keyframes part {
+    from {
+      transform: translate(0px, 0px);
+    }
+  }
+  .lift {
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .flat a:is(:hover, :focus-visible) .lift {
+    transform: translateY(-20px);
+  }
+  .up a:is(:hover, :focus-visible) .lift {
+    transform: translateX(16px);
+  }
+  a:focus-visible .name {
+    text-decoration: underline;
+  }
+
+  /* One was picked: the others slide out of the way. */
+  :global(.going) .slices a {
+    pointer-events: none;
+  }
+  :global(.going) .slices a:not(:global(.picked)) {
+    transform: translate(var(--away));
+    opacity: 0;
+  }
+  text {
+    transition: opacity 0.2s;
+  }
+  :global(.going) .slices text {
+    opacity: 0;
+  }
+</style>

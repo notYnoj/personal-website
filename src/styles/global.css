@@ -4,18 +4,20 @@
   --ink: #2a2352;
   --ink-soft: #575079;
 
-  /* wall panels, one per section */
+  /* page backgrounds */
   --sky: #cbd8fa;
   --sky-deep: #b9c9f6;
   --sky-pale: #eef2fe;
-  --butter-wall: #ffefbd;
-  --butter-wall-deep: #ffe7a1;
-  --mint-wall: #cdf1df;
-  --mint-wall-deep: #bbe9d2;
-  --pink-wall: #ffd9e1;
-  --pink-wall-deep: #ffcad5;
+  --butter-pale: #ffefbd;
+  --butter-deep: #ffe7a1;
+  --mint-pale: #cdf1df;
+  --mint-deep: #bbe9d2;
+  --lilac-pale: #e6defc;
+  --lilac-deep: #dacffa;
+  --pink-pale: #ffd9e1;
+  --pink-deep: #ffcad5;
 
-  /* holds */
+  /* accents */
   --pink: #ff9db0;
   --butter: #ffd36b;
   --mint: #7fd8b1;
@@ -51,6 +53,16 @@ body {
   font-size: 1.125rem;
   line-height: 1.6;
   overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+/* Every page fills the screen, however little is on it. */
+main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 h1,
@@ -127,31 +139,27 @@ a:hover {
   top: 1rem;
 }
 
-/* A wall panel: colour block with a slanted seam and one tilted facet. */
-.panel {
-  position: relative;
-  isolation: isolate;
-  margin-top: calc(-1 * var(--seam));
-  padding-block: calc(var(--seam) + clamp(4rem, 8vw, 7rem)) calc(var(--seam) + clamp(4rem, 8vw, 7rem));
-  background: var(--wall);
-  clip-path: polygon(0 var(--seam), 100% 0, 100% 100%, 0 100%);
-}
-
-.panel.flip {
-  clip-path: polygon(0 0, 100% var(--seam), 100% 100%, 0 100%);
-}
-
-.panel::before {
-  content: '';
-  position: absolute;
+/* What grows to fill the screen when a link is picked. See grow.ts. */
+.wipe {
+  position: fixed;
   inset: 0;
-  z-index: -1;
-  background: var(--facet);
-  clip-path: polygon(58% 0, 100% 0, 100% 72%);
+  z-index: 20;
 }
 
-.panel.flip::before {
-  clip-path: polygon(0 30%, 34% 100%, 0 100%);
+.wipe[hidden] {
+  display: none;
+}
+
+/* Moving between pages fades, and a post's title slides from the list to the top of the post. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -7,22 +7,25 @@ import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css';
 import '../styles/global.css';
 import { site } from '../site.config';
 import { url } from '../lib/url';
+import { pages } from '../lib/pages';
+import { contact } from '../lib/contact';
 
 interface Props {
   title?: string;
   description?: string;
   type?: 'website' | 'article';
+  /** The home page is a menu already, so it has no top bar. */
   home?: boolean;
+  footer?: boolean;
+  /** A set of colours: the class that holds them, and the browser bar's colour. */
+  theme?: { name: string; bar: string };
+  /** A menu of its own, or [] for none. Without this, the page lists the main pages. */
+  menu?: { name: string; href: string; current?: boolean }[];
 }
-const { title, description = site.description, type = 'website', home = false } = Astro.props;
+const { title, description = site.description, type = 'website', home = false, footer = !home, theme, menu } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const contact = Object.entries({
-  GitHub: site.links.github,
-  Email: site.links.email && `mailto:${site.links.email}`,
-  LinkedIn: site.links.linkedin,
-  LessWrong: site.links.lesswrong,
-}).filter(([, href]) => href);
+const links = menu ?? pages.map((p) => ({ name: p.name, href: p.href, current: Astro.url.pathname.startsWith(p.href) }));
 ---
 <!doctype html>
 <html lang="en">
@@ -34,7 +37,7 @@ const contact = Object.entries({
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="alternate" type="application/rss+xml" title={site.title} href={url('/rss.xml')} />
-    <meta name="theme-color" content="#cbd8fa" />
+    <meta name="theme-color" content={theme?.bar ?? '#cbd8fa'} />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title ?? site.title} />
     <meta property="og:description" content={description} />
@@ -42,29 +45,32 @@ const contact = Object.entries({
     <meta name="generator" content={Astro.generator} />
     <slot name="head" />
   </head>
-  <body>
+  <body class={theme?.name}>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="top">
+    {!home && <header class="top">
       <div class="wrap">
-        {!home && <a class="mark" href={url('/')}>{site.name}</a>}
-        <nav aria-label="Main">
-          <a href={url('/writing/')}>Writing</a>
-          <a href={url('/#projects')}>Projects</a>
-          <a href={url('/#about')}>About</a>
-        </nav>
+        <a class="button back" href={url('/')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20h-5.6v-5.4H9.6V20H4Z" /></svg>
+          Home
+        </a>
+        <span class="mark">{site.name}</span>
+        {links.length > 0 && (
+          <nav aria-label={theme ? 'Blog' : 'Main'}>
+            {links.map((l) => <a href={l.href} aria-current={l.current ? 'true' : undefined}>{l.name}</a>)}
+          </nav>
+        )}
+        {menu && <a class="button contact" href={url('/contact/')}>Contact</a>}
       </div>
-    </header>
+    </header>}
     <main id="main"><slot /></main>
-    <footer>
-      <div class="wrap">
-        <p class="big">Find a loose hold?</p>
-        <p class="sub">If something I wrote is wrong, I want to know. Come tell me.</p>
-        <ul>
-          {contact.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
+    {footer && (
+      <footer>
+        <ul class="wrap">
+          {contact.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
           <li><a href={url('/rss.xml')}>RSS</a></li>
         </ul>
-      </div>
-    </footer>
+      </footer>
+    )}
   </body>
 </html>
 <style>
@@ -76,14 +82,19 @@ const contact = Object.entries({
   }
   .top .wrap {
     display: flex;
-    align-items: baseline;
-    gap: 2.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 2.5rem;
   }
   .mark {
     font-family: var(--display);
     font-size: 1.75rem;
     line-height: 1;
-    text-decoration: none;
+    /* Leaves room for the Home button, which floats: beside it, and above the menu when that wraps. */
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-left: 8rem;
   }
   nav {
     display: flex;
@@ -94,33 +105,83 @@ const contact = Object.entries({
     padding-block: 0.4rem;
     text-decoration-color: transparent;
   }
-  nav a:hover {
+  nav a:hover,
+  nav a[aria-current] {
     text-decoration-color: currentColor;
+  }
+  .button {
+    padding: 0.6rem 1.35rem 0.65rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper, #fff);
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .button:hover {
+    transform: translateY(-2px);
+  }
+  /* Stays in the corner while the page scrolls. The ring keeps it visible over the footer. */
+  .back {
+    position: fixed;
+    top: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-left: 1rem;
+    box-shadow: 0 0 0 2px var(--paper, #fff);
+  }
+  .back svg {
+    width: 1.15rem;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .contact {
+    margin-left: auto;
+  }
+  @media (max-width: 58rem) {
+    nav {
+      order: 1;
+      width: 100%;
+    }
+  }
+  /* First name over last. */
+  @media (max-width: 44rem) {
+    .top .wrap {
+      column-gap: 0.6rem;
+    }
+    .mark {
+      width: min-content;
+      margin-left: 6.75rem;
+      font-size: 1.35rem;
+      line-height: 0.95;
+    }
+    .button {
+      padding-inline: clamp(0.65rem, 3.6vw, 1.35rem);
+    }
+  }
+  /* No room for the name at all. */
+  @media (max-width: 22rem) {
+    .mark {
+      width: 0;
+      font-size: 0;
+    }
   }
   footer {
     position: relative;
     margin-top: calc(-1 * var(--seam));
-    padding-block: calc(var(--seam) + 4.5rem) 4rem;
+    padding-block: calc(var(--seam) + 1.25rem) 1.75rem;
     background: var(--ink);
     color: #fff;
     clip-path: polygon(0 var(--seam), 100% 0, 100% 100%, 0 100%);
-  }
-  .big {
-    font-family: var(--display);
-    font-size: clamp(2.5rem, 7vw, 5rem);
-    line-height: 1.05;
-    color: var(--butter);
-  }
-  .sub {
-    margin-top: 0.75rem;
-    max-width: 30rem;
   }
   footer ul {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 2rem;
-    margin-top: 2rem;
-    padding: 0;
     list-style: none;
   }
   footer a {

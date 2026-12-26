@@ -1,52 +1,75 @@
 ---
-import Base from '../../layouts/Base.astro';
-import PostList from '../../components/PostList.astro';
-import StatusTag from '../../components/StatusTag.astro';
-import { getPosts, statuses, type Status } from '../../lib/posts';
-const posts = await getPosts();
-const scale = Object.entries(statuses) as [Status, (typeof statuses)[Status]][];
+// The blog's front page, all on one screen. Picking a slice grows it into that section's page.
+import Blog from '../../layouts/Blog.astro';
+import Slices from '../../components/Slices.astro';
+import { getSections } from '../../lib/posts';
+import { blog } from '../../site.config';
+
+const sections = await getSections();
 ---
-<Base title="Writing" description="Notes on AI safety, with how sure I am of each one.">
-  <div class="page">
+<Blog title={blog.name} description={blog.intro} tone="skin" front footer={false}>
+  <div class="hub">
     <div class="wrap">
-      <h1 class="section-title">Writing</h1>
-      <p class="lede">Mostly AI safety, sometimes whatever I'm building. Every post carries one of these, so you know how hard to pull on it.</p>
-      <dl>
-        {scale.map(([key, s]) => (
-          <div>
-            <dt><StatusTag status={key} /></dt>
-            <dd>{s.meaning}</dd>
-          </div>
-        ))}
-      </dl>
-      <PostList posts={posts} heading="h2" />
+      <h1>{blog.name}</h1>
+      <div class="board wide"><Slices sections={sections} /></div>
+      <div class="board tall"><Slices sections={sections} upright /></div>
     </div>
   </div>
-</Base>
+</Blog>
+<script>
+  import { growInto } from '../../lib/grow';
+
+  growInto(
+    document.querySelectorAll('.slices a'),
+    (link) => {
+      const core = link.hasAttribute('data-core');
+      const from = link.querySelector(core ? '.pit' : 'text')!.getBoundingClientRect();
+      const x = from.x + from.width / 2;
+      const y = from.y + from.height / 2;
+      const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const background = core ? 'var(--pit)' : 'var(--flesh)';
+      return [
+        { background, clipPath: `circle(${core ? from.width / 2 : 0}px at ${x}px ${y}px)` },
+        { background, clipPath: `circle(${far + 20}px at ${x}px ${y}px)` },
+      ];
+    },
+    180,
+  );
+</script>
 <style>
-  .page {
-    background: linear-gradient(100deg, var(--butter-wall) 62%, var(--butter-wall-deep) 62.05%);
-    padding-block: 9rem calc(var(--seam) + 6rem);
-    min-height: 80svh;
+  .hub {
+    height: 100svh;
+    min-height: 26rem;
+    overflow: clip;
   }
-  .lede {
-    margin-top: 1rem;
-  }
-  dl {
+  .wrap {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.25rem 2.5rem;
-    margin-block: 2.5rem 3.5rem;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: clamp(1rem, 4svh, 2.5rem);
+    height: 100%;
+    padding-block: 7rem clamp(1.5rem, 5svh, 3.5rem);
   }
-  dd {
-    margin-top: 0.3rem;
-    font-size: 1.02rem;
-    line-height: 1.45;
-    color: var(--ink-soft);
+  h1 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(2.9rem, min(8vw, 13svh), 6.5rem);
+    line-height: 1;
+  }
+  .board {
+    min-height: 0;
+  }
+  .tall {
+    display: none;
   }
   @media (max-width: 44rem) {
-    dl {
-      grid-template-columns: 1fr;
+    .wrap {
+      padding-top: 6rem;
+    }
+    .wide {
+      display: none;
+    }
+    .tall {
+      display: block;
     }
   }
 </style>

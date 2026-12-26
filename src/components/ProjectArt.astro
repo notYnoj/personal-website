@@ -1,10 +1,12 @@
 ---
+import { Image } from 'astro:assets';
+import centrifuge from '../images/centrifuge/finished.jpg';
 import type { ArtKind } from '../site.config';
 const { kind } = Astro.props as { kind: ArtKind };
 
-// 4×4 Word Hunt board with C-L-I-M-B traced through it.
-const board = ['C', 'L', 'E', 'T', 'O', 'S', 'I', 'A', 'R', 'M', 'N', 'D', 'B', 'U', 'P', 'H'];
-const traced = [0, 1, 6, 9, 12];
+// 4×4 Word Hunt board with A-V-O-C-A-D-O traced through it.
+const board = ['A', 'V', 'E', 'T', 'R', 'C', 'O', 'S', 'A', 'D', 'N', 'I', 'L', 'U', 'O', 'H'];
+const traced = [0, 1, 6, 5, 8, 9, 14];
 const cell = (i: number) => ({ x: 82 + (i % 4) * 52, y: 42 + Math.floor(i / 4) * 52 });
 
 // 57 of 200 weights removed: 28.5%, matching the project's result.
@@ -13,6 +15,12 @@ const dots = Array.from({ length: 200 }, (_, i) => ({
   y: 58 + Math.floor(i / 20) * 13.3,
   gone: (i * 57) % 200 < 57,
 }));
+
+// Vector search: the question in the middle, and the four closest matches joined to it.
+const near = [[118, 84], [196, 74], [212, 146], [122, 160]];
+const far = [
+  [40, 48], [78, 122], [44, 188], [92, 208], [160, 212], [232, 208], [284, 176], [262, 108], [276, 48], [226, 30], [152, 26], [90, 30],
+];
 
 const nodes = [
   [70, 76, 'pink'], [70, 176, 'butter'], [196, 126, 'mint'], [196, 220, 'lilac'],
@@ -31,15 +39,12 @@ const labels = ['x', 'w', '×', 'b', '+', 'loss'];
         const m = (x1 + x2) / 2;
         const d = `M${x1} ${y1}C${m} ${y1 + 34} ${m} ${y2 + 34} ${x2} ${y2}`;
         return (
-          <>
-            <path d={d} class="rope" />
-            <path d={d} class="braid" />
-          </>
+          <path d={d} class="edge" />
         );
       })}
       {nodes.map(([x, y, c], i) => (
         <g transform={`translate(${x} ${y})`}>
-          <path d="M-37 6C-41-17-20-31 4-30C29-29 44-14 40 7C36 24 18 29 0 28C-18 27-34 24-37 6Z" fill={`var(--${c})`} />
+          <circle r="34" fill={`var(--${c})`} />
           <text y="8" class="label">{labels[i]}</text>
         </g>
       ))}
@@ -72,17 +77,14 @@ const labels = ['x', 'w', '×', 'b', '+', 'loss'];
     </svg>
   )
 }
+{kind === 'centrifuge' && <Image class="photo" src={centrifuge} alt="" width={900} />}
 {
-  kind === 'layers' && (
+  kind === 'search' && (
     <svg viewBox="0 0 320 240" aria-hidden="true">
-      {([[44, 92, 'pink', 1], [116, 72, 'peach', 3], [184, 48, 'butter', 4], [238, 30, 'mint', 5]] as const).map(([x, s, c, n]) =>
-        Array.from({ length: n }, (_, i) => (
-          <rect x={x - s / 2 + 16 + i * 6} y={120 - s / 2 - i * 6 + n * 3} width={s} height={s} rx="8" fill={`var(--${c})`} stroke="#fff" stroke-width="2.5" />
-        )),
-      )}
-      {[0, 1, 2, 3, 4].map((i) => (
-        <circle cx="298" cy={72 + i * 24} r="8" fill={i === 1 ? 'var(--ink)' : 'var(--lilac)'} />
-      ))}
+      {near.map(([x, y]) => <path d={`M162 118L${x} ${y}`} class="edge" />)}
+      {far.map(([x, y]) => <circle cx={x} cy={y} r="8" fill="var(--lilac)" opacity="0.6" />)}
+      {near.map(([x, y]) => <circle cx={x} cy={y} r="13" fill="var(--butter)" />)}
+      <circle cx="162" cy="118" r="21" fill="var(--pink)" />
     </svg>
   )
 }
@@ -93,17 +95,19 @@ const labels = ['x', 'w', '×', 'b', '+', 'loss'];
     width: 100%;
     height: auto;
   }
-  .rope {
+  /* Slides into the big picture on the centrifuge's own page. */
+  .photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    view-transition-name: centrifuge;
+  }
+  .edge {
     fill: none;
     stroke: var(--ink);
-    stroke-width: 9;
+    stroke-width: 5;
     stroke-linecap: round;
-  }
-  .braid {
-    fill: none;
-    stroke: #fff;
-    stroke-width: 3;
-    stroke-dasharray: 5 9;
   }
   .label {
     font: 700 22px var(--body);

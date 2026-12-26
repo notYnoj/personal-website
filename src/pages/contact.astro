@@ -1,0 +1,46 @@
+---
+import Section from '../layouts/Section.astro';
+import { contact } from '../lib/contact';
+const shown = (href: string) => href.replace(/^(mailto:|https?:\/\/(www\.)?)/, '').replace(/\/$/, '');
+---
+<Section id="contact" description="How to get in touch with me." footer={false}>
+  <ul>
+    {contact.map((c) => (
+      <li>
+        <a href={c.href}>
+          <span class="label">{c.label}</span>
+          <span class="where">{shown(c.href)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Section>
+<style>
+  ul {
+    max-width: 40rem;
+    margin-top: 2.5rem;
+    padding: 0;
+    border-bottom: 3px solid var(--ink);
+    list-style: none;
+  }
+  li {
+    border-top: 3px solid var(--ink);
+  }
+  a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-block: 1.25rem;
+    text-decoration-color: transparent;
+  }
+  .label {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .where {
+    overflow-wrap: anywhere;
+  }
+</style>

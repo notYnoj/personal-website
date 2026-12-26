@@ -1,0 +1,31 @@
+---
+// Marks a research paper: a ring of four nitrogens, like the molecule in the first one.
+---
+<span class="tag">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M9 2.5H15M21.5 9V15M15 21.5H9M2.5 15V9"></path>
+    {[[5, 5], [19, 5], [5, 19], [19, 19]].map(([cx, cy]) => <circle cx={cx} cy={cy} r="2.4" />)}
+  </svg>
+  Paper
+</span>
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  svg {
+    width: 1.4rem;
+  }
+  path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  circle {
+    fill: var(--ink);
+  }
+</style>

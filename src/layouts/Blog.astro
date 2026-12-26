@@ -1,0 +1,29 @@
+---
+// Every blog page, in avocado colours and with the blog's own menu. `tone` paints the whole page in one of them.
+import type { ComponentProps } from 'astro/types';
+import '../styles/avocado.css';
+import Base from './Base.astro';
+import { blog, type SectionId } from '../site.config';
+import { url } from '../lib/url';
+
+type Props = Omit<ComponentProps<typeof Base>, 'theme' | 'menu'> & {
+  tone?: 'skin' | 'flesh' | 'pit';
+  /** The section this page belongs to. */
+  section?: SectionId;
+  /** The front page, where the avocado is the menu. */
+  front?: boolean;
+};
+const { tone, section, front = false, ...rest } = Astro.props;
+const bar = { skin: '#263a1e', flesh: '#f3f0b9', pit: '#6e3d21' }[tone ?? 'flesh'];
+const menu = front
+  ? []
+  : [
+      { name: blog.name, href: url('/writing/') },
+      ...(Object.keys(blog.sections) as SectionId[]).map((id) => ({
+        name: blog.sections[id].name,
+        href: url(`/writing/${id}/`),
+        current: id === section,
+      })),
+    ];
+---
+<Base {...rest} menu={menu} theme={{ name: `avocado ${tone ?? ''}`.trim(), bar }}><slot /></Base>
