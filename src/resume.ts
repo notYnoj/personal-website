@@ -99,7 +99,7 @@ export const parts: { id: string; name: string; entries: Entry[] }[] = [
       {
         what: 'Member',
         where: 'MIT AI Alignment (MAIA)',
-        when: 'Fall 2026 to now',
+        when: 'Winter 2026 to now',
         did: ['Participate in discussions on AI alignment research and safety.'],
       },
       {
@@ -110,17 +110,20 @@ export const parts: { id: string; name: string; entries: Entry[] }[] = [
       },
       {
         what: 'Software Executive',
-        where: 'MIT Undergraduate Math Association (UMA)',
+        where: 'Undergraduate Math Association (UMA)',
+        when: 'Fall 2026 to now',
         did: ['Work on the software behind MIT’s community of math undergrads.'],
       },
       {
         what: 'Member',
         where: 'MIT Latino Cultural Club',
+        when: 'Fall 2026 to now',
         did: ['Part of a community that celebrates Latino culture on campus.'],
       },
       {
         what: 'Member',
         where: 'MIT First-Generation, Low-Income (FLI)',
+        when: 'Fall 2026 to now',
         did: ['Part of a community for first-generation and low-income students.'],
       },
     ],

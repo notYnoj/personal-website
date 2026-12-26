@@ -208,9 +208,14 @@ const projects = getPage('projects');
     font-size: 1rem;
   }
   @media (min-width: 56.01rem) {
+    /* The date keeps its corner; a long name wraps beside it. */
     .packed .top {
+      flex-wrap: nowrap;
       justify-content: start;
       gap: 0 0.7rem;
+    }
+    .packed :is(h3, .when) {
+      flex: none;
     }
     .packed h3 {
       font-size: 1.15rem;
