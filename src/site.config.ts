@@ -3,8 +3,8 @@
 export const site = {
   name: 'Jonathan Alvarado',
   title: 'Jonathan Alvarado',
-  description: 'Neural nets from scratch and notes on AI safety.',
-  intro: 'I build neural nets from scratch and write about AI safety.',
+  description: "My personal website that I'll upload blogs to sometimes.",
+  intro: "My personal website that I'll upload blogs to sometimes.",
 
   links: {
     github: 'https://github.com/notYnoj',
