@@ -151,16 +151,18 @@ const links = menu ?? pages.map((p) => ({ name: p.name, href: p.href, current: A
   /* First name over last. */
   @media (max-width: 44rem) {
     .top .wrap {
+      --pad: clamp(0.65rem, 3.6vw, 1.35rem);
       column-gap: 0.6rem;
     }
     .mark {
       width: min-content;
-      margin-left: 6.75rem;
+      /* As wide as the Home button, which grows with the screen. */
+      margin-left: calc(5.1rem + 2 * var(--pad));
       font-size: 1.35rem;
       line-height: 0.95;
     }
     .button {
-      padding-inline: clamp(0.65rem, 3.6vw, 1.35rem);
+      padding-inline: var(--pad);
     }
   }
   /* No room for the name at all. */
