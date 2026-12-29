@@ -1,11 +1,13 @@
 ---
-// The centrifuge, in pictures, all on one screen. Picking a small picture swaps the big one.
+// The centrifuge, in pictures and a video, all on one screen. Picking a small picture swaps the big one.
 import { getImage, Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { getPage } from '../../lib/pages';
 import { projects } from '../../site.config';
 import finished from '../../images/centrifuge/finished.jpg';
 import spinning from '../../images/centrifuge/spinning.jpg';
+import videoStill from '../../images/centrifuge/video.jpg';
+import video from '../../images/centrifuge/video.mp4';
 import tachometer from '../../images/centrifuge/tachometer.jpg';
 import circuit from '../../images/centrifuge/circuit.jpg';
 import rotor from '../../images/centrifuge/rotor.jpg';
@@ -20,6 +22,7 @@ const pictures = await Promise.all(
   [
     { src: finished, name: 'Finished', text: 'The finished centrifuge, holding a tube of fake blood.' },
     { src: spinning, name: 'Spinning', text: 'The same view while it spins.' },
+    { src: videoStill, name: 'Video', text: 'A quick video of it spinning, from above.', video },
     {
       src: tachometer,
       name: 'Speed sensor',
@@ -33,7 +36,7 @@ const pictures = await Promise.all(
       name: 'Result',
       text: 'Fake blood (ketchup, water and dye) before, and after 10 minutes at 1,000 RPM.',
     },
-  ].map(async (p) => ({ ...p, id: p.name.toLowerCase().replace(' ', '-'), full: (await getImage({ src: p.src })).src })),
+  ].map(async (p) => ({ ...p, id: p.name.toLowerCase().replace(' ', '-'), full: (await getImage({ src: p.src })).src, video: 'video' in p ? p.video : undefined })),
 );
 ---
 <Base title={title} description="A working centrifuge I built for under $30, in pictures." footer={false}>
@@ -53,15 +56,25 @@ const pictures = await Promise.all(
         <div class="stage">
           {pictures.map((p, i) => (
             <figure id={p.id} hidden={i > 0}>
-              <div><Image src={p.src} alt={p.text} width={Math.min(p.src.width, 1400)} loading={i === 0 ? 'eager' : 'lazy'} /></div>
+              <div>
+                {p.video ? (
+                  <span class="player" style={`aspect-ratio: ${p.src.width} / ${p.src.height}`}>
+                    <video src={p.video} poster={p.full} aria-label={p.text} preload="none" loop playsinline />
+                    <button type="button" aria-label="Play video"><span class="play" /></button>
+                  </span>
+                ) : (
+                  <Image src={p.src} alt={p.text} width={Math.min(p.src.width, 1400)} loading={i === 0 ? 'eager' : 'lazy'} />
+                )}
+              </div>
               <figcaption>{p.text}</figcaption>
             </figure>
           ))}
         </div>
         <nav aria-label="Pictures">
           {pictures.map((p, i) => (
-            <a href={p.full} data-shows={p.id} aria-current={i === 0 ? 'true' : undefined}>
+            <a href={p.video ?? p.full} data-shows={p.id} aria-current={i === 0 ? 'true' : undefined}>
               <Image src={p.src} alt={p.name} width={240} height={180} fit="cover" />
+              {p.video && <span class="play" />}
             </a>
           ))}
         </nav>
@@ -81,7 +94,25 @@ const pictures = await Promise.all(
         if (on) p.setAttribute('aria-current', 'true');
         else p.removeAttribute('aria-current');
       }
+      reset();
     });
+  }
+
+  const video = document.querySelector<HTMLVideoElement>('.player video')!;
+  const play = document.querySelector<HTMLButtonElement>('.player button')!;
+  play.addEventListener('click', () => {
+    play.hidden = true;
+    video.controls = true;
+    video.focus();
+    video.play().catch(reset);
+  });
+  /** Stops the video and puts its play button back. */
+  function reset() {
+    if (!play.hidden) return;
+    video.pause();
+    video.controls = false;
+    video.load();
+    play.hidden = false;
   }
 </script>
 <style>
@@ -171,6 +202,54 @@ const pictures = await Promise.all(
     max-height: 100%;
     border-radius: 16px;
   }
+  .player {
+    position: relative;
+    height: 100%;
+    max-width: 100%;
+  }
+  .player video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+    object-fit: cover;
+  }
+  .player button {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    cursor: pointer;
+  }
+  .player button[hidden] {
+    display: none;
+  }
+  .play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2.1rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent);
+    translate: -50% -50%;
+    transition: scale 0.2s;
+  }
+  .play::before {
+    content: '';
+    position: absolute;
+    inset: 28% 24% 28% 34%;
+    background: var(--ink);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  .player .play {
+    width: 5rem;
+  }
+  .player button:hover .play {
+    scale: 1.08;
+  }
   figure:first-child img {
     view-transition-name: centrifuge;
   }
@@ -181,10 +260,11 @@ const pictures = await Promise.all(
   }
   nav {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 6.5rem));
+    grid-template-columns: repeat(8, minmax(0, 6.5rem));
     gap: 0.6rem;
   }
   nav a {
+    position: relative;
     border-radius: 12px;
     transition: transform 0.2s;
   }
@@ -214,6 +294,9 @@ const pictures = await Promise.all(
     /* Holds its height so nothing below moves when the picture changes. */
     figure div {
       height: 54vw;
+    }
+    .player .play {
+      width: 3.5rem;
     }
     figure {
       grid-template-rows: auto 4.8rem;
